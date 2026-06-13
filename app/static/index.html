@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>رادار تاسي - TASI RADAR | رادار المضارب اليومي الذكي للأسهم السعودية</title>
+    <!-- Google Fonts: Inter and Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/styles.css">
+    <!-- TradingView Widget Script -->
+    <script src="https://s3.tradingview.com/tv.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo-area">
+                <i class="fa-solid fa-gauge-high logo-icon"></i>
+                <div class="logo-text">
+                    <h1>TASI RADAR</h1>
+                    <span>رادار المضارب اليومي الذكي للأسهم السعودية</span>
+                </div>
+                <button id="theme-toggle" class="btn-theme-toggle" title="تغيير المظهر">
+                    <i class="fa-solid fa-gear"></i>
+                </button>
+            </div>
+            <div class="market-status-container">
+                <div class="market-badge" id="market-badge">
+                    <span class="status-dot green"></span>
+                    <span class="status-text">السوق مغلق (التنبيهات مجدولة)</span>
+                </div>
+                <div class="current-time" id="live-clock">12:00:17 AST</div>
+            </div>
+        </header>
+
+        <!-- Market Quick Overview Bar -->
+        <section class="market-overview-bar">
+            <div class="stat-card">
+                <div class="stat-label">مؤشر تاسي TASI</div>
+                <div class="stat-value">12,483.50 <span class="trend-up"><i class="fa-solid fa-caret-up"></i> +0.62%</span></div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">حجم التداول اليومي</div>
+                <div class="stat-value">318.4M ريال</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">الشركات المرتفعة / المنخفضة</div>
+                <div class="stat-value"><span class="trend-up">134</span> / <span class="trend-down">82</span></div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">آخر تحديث للبيانات</div>
+                <div class="stat-value" id="last-update-time">الآن</div>
+            </div>
+        </section>
+
+        <!-- Main Workspace -->
+        <main class="main-workspace">
+            <!-- Sidebar: Filters, Alerts & Subscription -->
+            <aside class="sidebar">
+                <!-- Filter Section -->
+                <div class="panel filter-panel">
+                    <div class="panel-header">
+                        <h2><i class="fa-solid fa-sliders"></i> فلاتر رادار المضاربة</h2>
+                        <button class="reset-btn" id="btn-reset-filters"><i class="fa-solid fa-rotate-left"></i> إعادة تعيين</button>
+                    </div>
+                    <div class="panel-content">
+                        <!-- Sector Filter -->
+                        <div class="filter-group">
+                            <label for="filter-sector">القطاع</label>
+                            <select id="filter-sector" class="form-input">
+                                <option value="All">جميع القطاعات</option>
+                                <option value="Energy">الطاقة</option>
+                                <option value="Materials">المواد الأساسية</option>
+                                <option value="Financials">البنوك والخدمات المالية</option>
+                                <option value="Telecommunication Services">الاتصالات</option>
+                                <option value="Utilities">المرافق العامة</option>
+                                <option value="Consumer Staples">السلع الاستهلاكية الأساسية</option>
+                                <option value="Consumer Discretionary">السلع الاستهلاكية الكمالية</option>
+                                <option value="Healthcare">الرعاية الصحية</option>
+                                <option value="Real Estate">التطوير العقاري</option>
+                                <option value="Industrials">الصناعات</option>
+                                <option value="Insurance">التأمين</option>
+                            </select>
+                        </div>
+
+                        <!-- Liquidity Slider -->
+                        <div class="filter-group">
+                            <label>قيمة التداول اليومية (السيولة): <span class="range-display" id="liq-val-label">5</span> مليون+ ريال</label>
+                            <input type="range" id="filter-liquidity" min="0" max="50" value="5" class="range-slider">
+                        </div>
+
+                        <!-- RVOL Slider -->
+                        <div class="filter-group">
+                            <label>معدل الحجم النسبي RVOL: <span class="range-display" id="rvol-val-label">1.2</span>+</label>
+                            <input type="range" id="filter-rvol" min="0.5" max="5.0" step="0.1" value="1.2" class="range-slider">
+                        </div>
+
+                        <!-- Toggles checkboxes -->
+                        <div class="filter-group text-right">
+                            <div class="checkbox-container">
+                                <label class="checkbox-label">
+                                    <input type="checkbox" id="filter-st-active" class="form-checkbox" checked>
+                                    <span>إشارة SuperTrend 5م نشطة فقط (شراء)</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Search Opportunities Button -->
+                        <button class="btn btn-primary" id="btn-search-opportunities" style="margin-top: 10px; background-color: var(--accent-teal); color: var(--btn-teal-text);">
+                            <span>بحث عن فرص</span>
+                            <i class="fa-solid fa-magnifying-glass-chart"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Manual Search Panel (Advanced Search) -->
+                <div class="panel manual-search-panel" id="panel-manual-search">
+                    <div class="panel-header">
+                        <h2><i class="fa-solid fa-magnifying-glass-chart"></i> البحث اليدوي (متقدم)</h2>
+                    </div>
+                    <div class="panel-content">
+                        <!-- Timeframe Selection -->
+                        <div class="filter-group">
+                            <label for="manual-timeframe">الإطار الزمني (Timeframe)</label>
+                            <select id="manual-timeframe" class="form-input">
+                                <option value="5m">5 دقائق (5m)</option>
+                                <option value="15m">15 دقيقة (15m)</option>
+                                <option value="1h">ساعة (1h)</option>
+                                <option value="4h">4 ساعات (4h)</option>
+                                <option value="Daily" selected>يومي (Daily)</option>
+                                <option value="Weekly">أسبوعي (Weekly)</option>
+                                <option value="Monthly">شهري (Monthly)</option>
+                            </select>
+                        </div>
+
+                        <!-- SMA Period -->
+                        <div class="filter-group">
+                            <label for="manual-sma">فترة المتوسط SMA (مثال: 50)</label>
+                            <input type="number" id="manual-sma" class="form-input text-input" min="1" max="500" value="50" placeholder="مثال: 50">
+                        </div>
+
+                        <!-- RSI Threshold -->
+                        <div class="filter-group">
+                            <label for="manual-rsi">حد مؤشر القوة النسبية RSI (مثال: 30)</label>
+                            <input type="number" id="manual-rsi" class="form-input text-input" min="0" max="100" value="30" placeholder="مثال: 30">
+                        </div>
+
+                        <!-- ADX Strength -->
+                        <div class="filter-group">
+                            <label for="manual-adx">قوة الاتجاه ADX (مثال: 20)</label>
+                            <input type="number" id="manual-adx" class="form-input text-input" min="0" max="100" value="20" placeholder="مثال: 20">
+                        </div>
+
+                        <!-- Volume Amount -->
+                        <div class="filter-group">
+                            <label for="manual-volume">الحد الأدنى للحجم Volume (مثال: 50000)</label>
+                            <input type="number" id="manual-volume" class="form-input text-input" min="0" value="50000" placeholder="مثال: 50000">
+                        </div>
+
+                        <!-- Search Button -->
+                        <button class="btn btn-primary" id="manual-search-btn" style="margin-top: 10px; background-color: var(--accent); color: var(--btn-primary-text);">
+                            <span>بحث يدوي</span>
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Radar Alerts Board (أحدث الفرص) -->
+                <div class="panel alerts-panel">
+                    <div class="panel-header">
+                        <h2><i class="fa-solid fa-bolt-lightning"></i> أحدث إشارات الدخول (5 دقائق)</h2>
+                    </div>
+                    <div class="panel-content">
+                        <div class="radar-alerts-list" id="radar-alerts-box">
+                            <div class="alert-empty">لا توجد فرص دخول نشطة حالياً.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Subscription Widget -->
+                <div class="panel subscribe-panel">
+                    <div class="panel-header">
+                        <h2><i class="fa-solid fa-envelope-open-text"></i> التنبيهات البريدية للمضارب</h2>
+                    </div>
+                    <div class="panel-content">
+                        <p class="panel-desc">احفظ إعدادات هذا الرادار. سنقوم بتشغيل الفحص التلقائي للفرص يومياً عند إغلاق السوق وإرسال الأسهم الأكثر جاهزية لبريدك الإلكتروني.</p>
+                        
+                        <!-- Active Filters Summary Card inside Widget -->
+                        <div class="active-filters-badge-box">
+                            <div class="badge-title">إعدادات التنبيه المجدولة:</div>
+                            <ul class="badge-list" id="active-filters-summary">
+                                <li><i class="fa-solid fa-circle-dot"></i> القطاع: <span id="sum-sector">جميع القطاعات</span></li>
+                                <li><i class="fa-solid fa-circle-dot"></i> السيولة الدنيا: <span id="sum-liquidity">5 مليون ريال</span></li>
+                                <li><i class="fa-solid fa-circle-dot"></i> الحد الأدنى لـ RVOL: <span id="sum-rvol">1.2</span></li>
+                                <li><i class="fa-solid fa-circle-dot"></i> إشارة الدخول: <span id="sum-st">نشطة</span></li>
+                            </ul>
+                        </div>
+
+                        <form id="subscribe-form">
+                            <div class="form-group">
+                                <input type="email" id="subscriber-email" placeholder="أدخل عنوان بريدك الإلكتروني" required class="form-input text-input">
+                            </div>
+                            <button type="submit" class="btn btn-primary" id="btn-subscribe">
+                                <span class="btn-text">تفعيل تنبيهات الرادار اليومية</span>
+                                <i class="fa-solid fa-bell"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Live Stock Tracker Panel -->
+                <div class="panel developer-panel">
+                    <div class="panel-header">
+                        <h2><i class="fa-solid fa-chart-line"></i> Live Stock Tracker</h2>
+                    </div>
+                    <div class="panel-content">
+                        <div style="display: flex; gap: 8px; margin-bottom: 12px; width: 100%;">
+                            <input type="text" id="tracker-symbol-input" placeholder="أدخل رمز أو اسم الشركة..." class="form-input text-input" style="flex: 1; min-width: 0;">
+                            <button class="btn btn-primary" id="btn-load-tracker" style="margin: 0; padding: 0 16px; background-color: var(--accent-teal); color: var(--btn-teal-text); display: flex; align-items: center; justify-content: center; gap: 6px; font-weight: 600;">
+                                <span>عرض الشارت</span>
+                            </button>
+                        </div>
+                        <div id="tracker-info-box" style="display: none; align-items: center; justify-content: space-between; margin-bottom: 12px; padding: 10px; background-color: rgba(5, 255, 209, 0.05); border: 1px solid rgba(5, 255, 209, 0.15); border-radius: 6px;">
+                            <div style="display: flex; flex-direction: column; gap: 2px;">
+                                <span id="tracker-resolved-name" style="font-weight: 700; color: var(--text-primary); font-size: 0.95rem;">-</span>
+                                <span id="tracker-resolved-symbol" style="font-size: 0.8rem; color: var(--text-muted);">TADAWUL:-</span>
+                            </div>
+                            <div style="text-align: left; display: flex; flex-direction: column; align-items: flex-end; gap: 2px;">
+                                <span id="tracker-live-price" style="font-size: 1.2rem; font-weight: 800; color: var(--accent-teal);">-- ريال</span>
+                                <span id="tracker-price-change" style="font-size: 0.8rem; font-weight: 700;">--%</span>
+                            </div>
+                        </div>
+                        <div id="tradingview-tracker-wrapper" style="width: 100%; height: 260px; border-radius: 6px; overflow: hidden; border: 1px solid var(--border-color); background-color: rgba(0, 0, 0, 0.2); display: flex; align-items: center; justify-content: center; position: relative;">
+                            <div id="tradingview_tracker" style="width: 100%; height: 100%;"></div>
+                            <div id="tracker-placeholder" style="position: absolute; display: flex; flex-direction: column; align-items: center; gap: 10px; color: var(--text-muted); font-size: 0.9rem; text-align: center; padding: 20px;">
+                                <i class="fa-solid fa-chart-area" style="font-size: 2.5rem; color: var(--accent-teal); opacity: 0.8;"></i>
+                                <span>أدخل رمز شركة (مثال: 1120 أو AAPL) واضغط على "عرض الشارت" لعرض الرسم البياني التفاعلي والسعر المباشر.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Table/Scanner Workspace -->
+            <section class="scanner-table-workspace">
+                <!-- Top 5 Opportunities Deck -->
+                <div class="top-opportunities-section">
+                    <div class="panel-header" style="margin-bottom: 12px; padding-bottom: 8px;">
+                        <h2><i class="fa-solid fa-fire text-teal" style="color: var(--accent-teal);"></i> أفضل 5 فرص مضاربة الآن</h2>
+                    </div>
+                    <div class="top-opportunities-deck" id="top-opportunities-deck">
+                        <div class="no-opportunities-card">اضغط على زر "بحث عن فرص" لبدء الفحص وعرض أفضل الفرص.</div>
+                    </div>
+                </div>
+
+                <div class="table-controls-bar">
+                    <div class="search-box">
+                        <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                        <input type="text" id="search-symbol-name" placeholder="بحث بالرمز أو اسم الشركة...">
+                    </div>
+                    <div class="results-meta">
+                        <span class="count-badge" id="results-count">جاري فحص الفرص...</span>
+                        <button class="btn-icon" id="btn-refresh-data" title="تحديث رادار السوق الفوري"><i class="fa-solid fa-arrows-rotate"></i></button>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <table class="scanner-table">
+                        <thead>
+                            <tr>
+                                <th class="sortable" data-sort="symbol">الرمز <i class="fa-solid fa-sort"></i></th>
+                                <th class="sortable" data-sort="name">اسم الشركة <i class="fa-solid fa-sort"></i></th>
+                                <th class="sortable text-right" data-sort="price">السعر (ريال) <i class="fa-solid fa-sort"></i></th>
+                                <th class="sortable text-right" data-sort="change_percent">التغير % <i class="fa-solid fa-sort"></i></th>
+                                <th class="sortable text-center" data-sort="daily_trend">اليومي <i class="fa-solid fa-sort"></i></th>
+                                <th class="sortable text-center" data-sort="hourly_trend">الساعة <i class="fa-solid fa-sort"></i></th>
+                                <th class="sortable text-center" data-sort="m5_trend">5m <i class="fa-solid fa-sort"></i></th>
+                                <th class="sortable text-center" data-sort="rvol">RVOL <i class="fa-solid fa-sort"></i></th>
+                                <th class="sortable text-center" data-sort="daily_value">السيولة <i class="fa-solid fa-sort"></i></th>
+                                <th class="sortable text-center" data-sort="signal_min_ago">عمر الإشارة <i class="fa-solid fa-sort"></i></th>
+                                <th class="sortable text-center" data-sort="trend_strength">قوة الاتجاه <i class="fa-solid fa-sort"></i></th>
+                                <th class="sortable text-center" data-sort="score">Score <i class="fa-solid fa-sort"></i></th>
+                                <th class="text-center">حالة المضاربة</th>
+                            </tr>
+                        </thead>
+                        <tbody id="scanner-tbody">
+                            <!-- Rows will be injected by JavaScript -->
+                            <tr>
+                                <td colspan="13" class="table-placeholder">
+                                    <div class="loader-container">
+                                        <div class="spinner"></div>
+                                        <p>جاري الاتصال ببيانات تداول تاسي الفورية... حساب مؤشرات المتوسطات و SuperTrend و RVOL...</p>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Collapsible News Panel -->
+            <aside class="panel news-panel collapsed" id="news-sidebar">
+                <div class="panel-header">
+                    <h2><i class="fa-solid fa-newspaper"></i> أخبار السهم: <span id="news-stock-name">-</span></h2>
+                    <button class="reset-btn" id="btn-close-news" title="إغلاق لوحة الأخبار"><i class="fa-solid fa-xmark" style="font-size: 14px;"></i></button>
+                </div>
+                <div class="panel-content">
+                    <div class="news-list" id="news-list-box">
+                        <div class="news-empty">اضغط على رمز السهم في الجدول لعرض أحدث الأخبار المالية الخاصة به هنا.</div>
+                    </div>
+                </div>
+            </aside>
+        </main>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hidden">
+        <div class="toast-content">
+            <i class="fa-solid fa-circle-check toast-icon" id="toast-icon"></i>
+            <div class="toast-text">
+                <h4 id="toast-title">تم بنجاح</h4>
+                <p id="toast-desc">تمت معالجة الطلب.</p>
+            </div>
+        </div>
+        <button class="toast-close" onclick="hideToast()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <!-- Reason Modal -->
+    <div id="reason-modal" class="modal-overlay hidden">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="modal-title">الشركة (رمز) - سبب الظهور في الرادار</h3>
+                <button class="modal-close" id="btn-close-modal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body" id="modal-reasons-body">
+                <!-- Checklist injected here -->
+            </div>
+        </div>
+    </div>
+    
+    <script src="/static/app.js"></script>
+</body>
+</html>
